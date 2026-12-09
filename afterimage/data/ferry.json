@@ -1,0 +1,99 @@
+{
+  "description": "A fictional regional ferry handbook. All operational details are invented.",
+  "top_k": 2,
+  "sections": [
+    {"id":"fog-limits", "title":"Morning fog departure limits", "excerpt":"The morning fog departure limit is 800 metres of visibility at the north buoy."},
+    {"id":"night-protocol", "title":"Night fog departure pilots", "excerpt":"For a night fog departure, the pilot takes the bridge before passengers board."},
+    {"id":"dock-gate", "title":"Dock gate boarding deadline", "excerpt":"The dock gate closes 15 minutes before scheduled boarding."},
+    {"id":"mobility-lift", "title":"Wheelchair lift reservation", "excerpt":"Request a wheelchair lift reservation by 18:00 the previous day."},
+    {"id":"charging-locker", "title":"Bicycle battery charging", "excerpt":"Bicycle battery charging is available at the terminal locker for 45 minutes."},
+    {"id":"luggage-reunite", "title":"Lost luggage collection desk", "excerpt":"Lost luggage can be collected at the island terminal service desk after 14:00."},
+    {"id":"weather-notice", "title":"Weather cancellation text alerts", "excerpt":"Weather cancellation text alerts go out to the booking phone number."},
+    {"id":"wildlife-route", "title":"Whale sighting route diversion", "excerpt":"A whale sighting triggers a diversion into the outer channel."},
+    {"id":"freight-ramp", "title":"Freight loading ramp assignment", "excerpt":"Freight loading uses ramp C on weekday sailings."},
+    {"id":"youth-boarding", "title":"Youth solo boarding age", "excerpt":"Youth solo boarding begins at age 15 with a signed consent form."},
+    {"id":"ice-terminal", "title":"Ice storm landside shuttle", "excerpt":"During an ice storm, the landside shuttle departs from stop B."},
+    {"id":"dog-deck", "title":"Dog deck access rules", "excerpt":"Dog deck access is available on the open aft deck."},
+    {"id":"medical-cooler", "title":"Medical cooler storage temperature", "excerpt":"Medical cooler storage is maintained between 2 and 8 degrees Celsius."},
+    {"id":"season-schedules", "title":"Spring timetable distribution", "excerpt":"The spring timetable is posted in both terminal lobbies on the first Monday in March."},
+    {"id":"cafe-orders", "title":"Cafe preorder pickup", "excerpt":"A cafe preorder is picked up from the window on the upper concourse."},
+    {"id":"crew-clock", "title":"Crew uniform returns", "excerpt":"Crew uniform returns go in the blue bin behind the office."},
+    {"id":"parking-rates", "title":"Terminal parking tariff", "excerpt":"Terminal parking costs three credits for the first hour."},
+    {"id":"cash-drawer", "title":"Ticket counter cash float", "excerpt":"The ticket counter receives an opening float of 60 credits."}
+  ],
+  "questions": [
+    {"id":"morning", "text":"What is the morning fog departure limit?"},
+    {"id":"night", "text":"Which pilot handles a night fog departure?"},
+    {"id":"dock", "text":"What is the dock gate boarding deadline?"},
+    {"id":"wheelchair", "text":"How do I request a wheelchair lift reservation?"},
+    {"id":"charging", "text":"How long can I use bicycle battery charging?"},
+    {"id":"luggage", "text":"Where is the lost luggage collection desk?"},
+    {"id":"weather", "text":"Who gets the weather cancellation text alerts?"},
+    {"id":"whale", "text":"Which route diversion follows a whale sighting?"},
+    {"id":"freight", "text":"Which ramp is assigned for freight loading?"},
+    {"id":"youth", "text":"What is the youth solo boarding age?"},
+    {"id":"ice", "text":"Where is the landside shuttle during an ice storm?"},
+    {"id":"dogs", "text":"What are the dog deck access rules?"},
+    {"id":"medical", "text":"What is the medical cooler storage temperature?"},
+    {"id":"solar", "text":"Where is the solar panel fault log?"}
+  ],
+  "baseline": {
+    "morning":{"id":"fog-limits","contains":"800 metres"},
+    "night":{"id":"night-protocol","contains":"before passengers board"},
+    "dock":{"id":"dock-gate","contains":"15 minutes"},
+    "wheelchair":{"id":"mobility-lift","contains":"18:00"},
+    "charging":{"id":"charging-locker","contains":"45 minutes"},
+    "luggage":{"id":"luggage-reunite","contains":"island terminal"},
+    "weather":{"id":"weather-notice","contains":"booking phone"},
+    "whale":{"id":"wildlife-route","contains":"outer channel"},
+    "freight":{"id":"freight-ramp","contains":"ramp C"},
+    "youth":{"id":"youth-boarding","contains":"age 15"},
+    "ice":{"id":"ice-terminal","contains":"stop B"},
+    "dogs":{"id":"dog-deck","contains":"aft deck"},
+    "medical":{"id":"medical-cooler","contains":"2 and 8"},
+    "solar":null
+  },
+  "scenarios": {
+    "fog-revision":{
+      "title":"Fog threshold revision",
+      "description":"A ferry handbook correction changes the morning visibility threshold. A night departure answer keeps its text but receives fresh retrieved evidence.",
+      "upsert":[{"id":"fog-limits","title":"Morning fog departure limits","excerpt":"The morning fog departure limit is 500 metres of visibility at the north buoy."}],
+      "expected":{"morning":{"id":"fog-limits","contains":"500 metres"}},
+      "expected_replays":["morning","night"]
+    },
+    "night-bulletin":{
+      "title":"New night bulletin",
+      "description":"A more relevant night bulletin enters a full retrieval window even though no old answer could have cited it.",
+      "upsert":[{"id":"night-bulletin","title":"Pilot for night fog departure","excerpt":"For night fog departure, the harbour pilot takes the bridge thirty minutes before sailing."}],
+      "expected":{"night":{"id":"night-bulletin","contains":"thirty minutes"}},
+      "expected_replays":["morning","night"]
+    },
+    "cooler-withdrawal":{
+      "title":"Medical bulletin withdrawn",
+      "description":"The only qualifying cooler section is removed. The saved answer now abstains.",
+      "delete":["medical-cooler"],
+      "expected":{"medical":null},
+      "expected_replays":["medical"]
+    },
+    "tie-at-boundary":{
+      "title":"Equal score, different source",
+      "description":"An equally relevant gate directive wins the stable section-ID tie-break. Its new answer gives a twenty-minute cutoff.",
+      "upsert":[{"id":"dock-directive","title":"Dock gate boarding deadline","excerpt":"The dock gate closes 20 minutes before scheduled boarding."}],
+      "expected":{"dock":{"id":"dock-directive","contains":"20 minutes"}},
+      "expected_replays":["dock"]
+    },
+    "solar-log":{
+      "title":"First source for an open question",
+      "description":"An unpublished maintenance note enters an empty retrieval window, replacing an abstention with a citation.",
+      "upsert":[{"id":"solar-panel","title":"Solar panel fault log","excerpt":"The solar panel fault log is filed in the engine-room maintenance binder."}],
+      "expected":{"solar":{"id":"solar-panel","contains":"maintenance binder"}},
+      "expected_replays":["solar"]
+    },
+    "uniform-edit":{
+      "title":"Unrelated handbook edit",
+      "description":"The uniform-return bin changes location. All existing answers and evidence can be reused.",
+      "upsert":[{"id":"crew-clock","title":"Crew uniform returns","excerpt":"Crew uniform returns go in the green bin by the locker room."}],
+      "expected_replays":[]
+    }
+  }
+}

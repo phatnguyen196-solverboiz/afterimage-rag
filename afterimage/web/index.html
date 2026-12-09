@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Afterimage RAG · Evidence replay</title>
+    <link rel="stylesheet" href="/app.css">
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a href="/" class="wordmark"><span class="logo" aria-hidden="true"></span>Afterimage <span>RAG</span></a>
+        <span class="catalog"><span class="signal" aria-hidden="true"></span>Fictional ferry handbook</span>
+      </div>
+    </header>
+    <main class="container">
+      <section class="intro">
+        <h1>One edit.<br><em>Which answers change?</em></h1>
+        <p>Revise a handbook source, trace its impact on saved answers, and verify targeted replay against a full rebuild.</p>
+      </section>
+      <div class="workspace">
+        <aside class="scenarios">
+          <h2>Source changes</h2>
+          <nav id="scenarios" aria-label="Source change scenarios"></nav>
+        </aside>
+        <section class="report" aria-label="Replay report">
+          <div id="notice" role="status"></div>
+          <div id="report" hidden>
+            <div class="report-heading">
+              <div>
+                <h2 id="report-title"></h2>
+                <p id="report-description"></p>
+              </div>
+              <span class="parity" id="parity"></span>
+            </div>
+            <div class="metrics" id="metrics"></div>
+            <section class="subsection" aria-labelledby="revision-heading">
+              <h3 id="revision-heading">Source revision</h3>
+              <div id="source-changes"></div>
+            </section>
+            <section class="subsection" aria-labelledby="answers-heading">
+              <h3 id="answers-heading">Saved answers</h3>
+              <div id="answers"></div>
+            </section>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
