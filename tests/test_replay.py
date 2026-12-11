@@ -49,6 +49,31 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual("a", new.answers["q"].citation.id)
         self.assertIn("New contender", new.reasons["q"])
 
+    def test_multiple_edits_merge_with_cached_hits_without_rescoring_stable_rows(self):
+        before = index([
+            Section("b", "Dock gate", "The dock gate closes at noon."),
+            Section("c", "Gate operator", "The dock gate closes at sunset."),
+            Section("d", "Dock bulletin", "The dock gate is open today."),
+        ])
+        after = before | index([
+            Section("a", "Dock gate", "The dock gate closes at dusk."),
+            Section("b", "Dock gate", "The dock gate closes at midnight."),
+        ])
+        _, new = self.verify(before, after, k=2)
+        self.assertEqual([match.id for match in new.answers["q"].retrieved], ["a", "b"])
+        self.assertEqual(new.work.scores, 2)
+
+    def test_falling_below_old_cutoff_backfills_without_scoring_edits_twice(self):
+        before = index([
+            Section("a", "Dock gate", "The dock gate closes at noon."),
+            Section("b", "Gate operator", "The dock gate closes at sunset."),
+            Section("c", "Dock bulletin", "The dock gate is open today."),
+        ])
+        after = before | index([Section("a", "Staff", "Updates posted on the dock gate.")])
+        _, new = self.verify(before, after)
+        self.assertEqual(new.answers["q"].citation.id, "b")
+        self.assertEqual(new.work.scores, 3)
+
     def test_entrant_with_a_losing_tie_reuses_snapshot(self):
         before = index([Section("a", "Dock gate", "The dock gate closes at noon.")])
         after = before | index([Section("z", "Dock gate", "The dock gate closes at sunset.")])

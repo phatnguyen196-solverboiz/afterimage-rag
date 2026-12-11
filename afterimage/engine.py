@@ -171,22 +171,36 @@ def targeted_replay(
     for question in questions:
         answer = snapshot.answers[question.id]
         cached = answer.retrieved
+        cached_ids = {match.id for match in cached}
+        stable = [match for match in cached if match.id not in operations]
+        candidates = stable + [
+            match for section in replacements.values()
+            if (match := score(question, section, work)) is not None
+        ]
+        ranking = sorted(candidates, key=lambda match: match.rank)
+
+        # An unchanged, previously uncached hit ranks below the old kth item.
+        # When the old ranking was short, there are no such hits to recover.
+        if len(cached) == k and (len(ranking) < k or ranking[k - 1].rank > cached[-1].rank):
+            ranking.extend(
+                match for key, section in after.items()
+                if key not in cached_ids and key not in operations
+                if (match := score(question, section, work)) is not None
+            )
+            ranking.sort(key=lambda match: match.rank)
+
+        top_k = tuple(ranking[:k])
+        if top_k == cached:
+            answers[question.id] = answer
+            continue
+
         dirty = next((match for match in cached if match.id in operations), None)
         if dirty is not None:
             reasons[question.id] = f"Retrieved section {operations[dirty.id]}: {dirty.id}"
         else:
-            # An untouched top-k is stable unless a changed passage outranks its boundary
-            # or fills an unused slot. Old scores are independent of the rest of the corpus.
-            for section in replacements.values():
-                contender = score(question, section, work)
-                if contender and (len(cached) < k or contender.rank < cached[-1].rank):
-                    reasons[question.id] = f"New contender enters retrieval: {contender.id}"
-                    break
-        answers[question.id] = (
-            render(retrieve(question, after, work, k), after, work)
-            if question.id in reasons
-            else answer
-        )
+            entrant = next(match for match in top_k if match.id not in cached_ids)
+            reasons[question.id] = f"New contender enters retrieval: {entrant.id}"
+        answers[question.id] = render(top_k, after, work)
     return Replay(answers, reasons, work, signature(questions, after, k))
 
 
